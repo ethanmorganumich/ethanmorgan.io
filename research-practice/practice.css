@@ -43,6 +43,11 @@ blockquote { border-left: 2px solid var(--red) }
 figcaption { font-size: .9rem; margin-bottom: .45rem }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem }
 th, td { text-align: left; padding: .35rem .35rem .35rem 0; border-bottom: 1px solid var(--line) }
+.run-bar { appearance: none; display: block; width: 100%; height: .45rem; margin: .2rem 0; border: 0; border-radius: 2px; background: var(--line) }
+.run-bar::-webkit-meter-bar { background: var(--line); border: 0; border-radius: 2px }
+.run-bar::-webkit-meter-optimum-value { background: var(--link) }
+.run-bar::-moz-meter-bar { background: var(--link) }
+figure > small { display: block; margin-top: .35rem }
 details { margin: .75rem 0 }
 summary { cursor: pointer; font-weight: 550 }
 label { display: block; margin: .65rem 0 .25rem }

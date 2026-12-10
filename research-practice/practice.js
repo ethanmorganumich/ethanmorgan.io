@@ -147,7 +147,7 @@ function lessonContent(lesson, allRunsVisible = false) {
   section.append(el("p", lesson.objective), el("h2", "The idea"), el("p", lesson.explanation),
     el("h2", "Worked example"), el("p", lesson.example));
   if (lesson.visual) {
-    const {caption, headers, rows} = lesson.visual;
+    const {caption, headers, rows, barScale} = lesson.visual;
     const figure = el("figure");
     figure.append(el("figcaption", caption));
     const table = el("table");
@@ -161,8 +161,17 @@ function lessonContent(lesson, allRunsVisible = false) {
     for (const values of rows) {
       const row = body.insertRow();
       for (const value of values) row.insertCell().textContent = value;
+      if (barScale) {
+        const meter = el("meter", null, "run-bar");
+        meter.min = 0;
+        meter.max = barScale.max;
+        meter.value = Number(values[barScale.column]);
+        meter.setAttribute("aria-hidden", "true");
+        row.cells[barScale.column].append(meter);
+      }
     }
     figure.append(table);
+    if (barScale) figure.append(el("small", "Bar scale · 0 to " + barScale.max));
     if (!allRunsVisible && rows.length > 1) {
       let nextRun = 1;
       const reveal = el("button");

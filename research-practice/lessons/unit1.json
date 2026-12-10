@@ -1,7 +1,7 @@
 [
   {
     "id": "batch-loss-jitter",
-    "version": 1,
+    "version": 2,
     "title": "Why does a loss curve look noisy?",
     "topic": "Stochasticity",
     "objective": "Predict how batch size changes the spread of a measured loss.",
@@ -9,6 +9,7 @@
     "example": "Our toy sampler draws losses of either 1 or 3 with equal probability. The average stays near 2. The table shows the spread across 8,192 fresh batches at each size.",
     "visual": {
       "caption": "Toy experiment · standard deviation of batch means",
+      "barScale": {"column": 1, "max": 0.5},
       "headers": [
         "Examples per batch",
         "Measured spread"
