@@ -94,7 +94,8 @@ def supervise():
             if not healthy(base):
                 if healthy(ORIGIN):
                     failures += 1
-                    if failures >= 8:
+                    # A brand-new hostname may hit a cached negative DNS answer.
+                    if failures >= (8 if published else 90):
                         raise RuntimeError("The tunnel repeatedly failed its public health check.")
                 else:
                     failures = 0
