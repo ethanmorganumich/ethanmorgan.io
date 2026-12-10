@@ -1,0 +1,155 @@
+[
+  {
+    "id": "batch-loss-jitter",
+    "version": 1,
+    "title": "Why does a loss curve look noisy?",
+    "topic": "Stochasticity",
+    "objective": "Predict how batch size changes the spread of a measured loss.",
+    "explanation": "Freeze the model. Individual examples still have different losses. Averaging more independent examples makes each batch mean steadier.",
+    "example": "Our toy sampler draws losses of either 1 or 3 with equal probability. The average stays near 2. The table shows the spread across 8,192 fresh batches at each size.",
+    "visual": {
+      "caption": "Toy experiment · standard deviation of batch means",
+      "headers": [
+        "Examples per batch",
+        "Measured spread"
+      ],
+      "rows": [
+        [
+          "4",
+          "0.499"
+        ],
+        [
+          "16",
+          "0.248"
+        ]
+      ]
+    },
+    "prompt": "Increase the batch from 16 examples to 64. With the same frozen model and independent samples, which spread do you predict for the batch means?",
+    "criterion": "Pick the closest standard deviation. Smaller means less jitter.",
+    "answerChoices": [
+      "0.062",
+      "0.125",
+      "0.248",
+      "0.496"
+    ],
+    "correctAnswer": "0.125",
+    "feedback": "Measured spread at 64 examples: 0.125. Quadrupling the batch divides variance by four, so standard deviation halves. This isolates sampling noise while the model stays fixed.",
+    "sources": [
+      {
+        "title": "CS312 · Basics prediction quiz",
+        "url": "https://deep-learning-alchemy.github.io/quiz-basics.html"
+      },
+      {
+        "title": "Watch · Hyperparameters, scaling and debugging",
+        "url": "https://www.youtube.com/watch?v=tc5AVfyWkVs"
+      }
+    ]
+  },
+  {
+    "id": "learning-rate-sweep",
+    "version": 1,
+    "title": "When does the optimizer ranking flip?",
+    "topic": "Hyperparameter tuning",
+    "objective": "Compare optimizers when each gets the same tuning budget.",
+    "explanation": "A learning rate sets the size of each update. An optimizer can look strong at one rate and overshoot at another. Give both methods the same grid of rates.",
+    "example": "Both methods start at x = 1 and take three steps on loss = x²/2. At rate 0.20, momentum reaches the lower loss. Now inspect the whole sweep.",
+    "visual": {
+      "caption": "Toy optimization run · loss after three steps",
+      "headers": [
+        "Learning rate",
+        "Plain descent",
+        "Momentum (0.9)"
+      ],
+      "rows": [
+        [
+          "0.05",
+          "0.367546",
+          "0.267455"
+        ],
+        [
+          "0.20",
+          "0.131072",
+          "0.001922"
+        ],
+        [
+          "0.80",
+          "0.000032",
+          "0.430592"
+        ]
+      ]
+    },
+    "prompt": "You may deploy one tested setting per method. Which comparison correctly ranks their best three-step losses on this grid?",
+    "criterion": "Select the lower-loss method and its comparison value.",
+    "answerChoices": [
+      "Momentum wins: 0.001922 vs 0.131072.",
+      "Plain descent wins: 0.000032 vs 0.430592.",
+      "Plain descent wins: 0.000032 vs 0.001922."
+    ],
+    "correctAnswer": "Plain descent wins: 0.000032 vs 0.001922.",
+    "feedback": "Take each column’s minimum. Plain descent reaches 0.000032 at rate 0.80, while momentum reaches 0.001922 at 0.20. This ranking applies to this objective, horizon and search grid.",
+    "sources": [
+      {
+        "title": "CS312 · Assignment 1, hyperparameter sweeps",
+        "url": "https://deep-learning-alchemy.github.io/assets/assignments/a1_basics.pdf#page=5"
+      },
+      {
+        "title": "Watch · Hyperparameters, scaling and debugging",
+        "url": "https://www.youtube.com/watch?v=tc5AVfyWkVs"
+      }
+    ]
+  },
+  {
+    "id": "scaling-loss-floor",
+    "version": 1,
+    "title": "What part of the loss can shrink?",
+    "topic": "Scaling predictions",
+    "objective": "Use pilot runs to forecast a larger run when loss has a known floor.",
+    "explanation": "A fair coin produces labels of −1 or +1. Predict the next label with the mean of past labels. Even the ideal forecast of zero incurs squared error 1 on a fresh toss.",
+    "example": "Fit on a small sample, then score on fresh tosses. Doubling the training sample roughly halves the error above the floor. Try that pattern on a held-out sample size.",
+    "visual": {
+      "caption": "Toy pilot runs · mean squared error averaged over 8,192 training sets",
+      "headers": [
+        "Training examples",
+        "Test error",
+        "Above floor of 1"
+      ],
+      "rows": [
+        [
+          "4",
+          "1.254",
+          "0.254"
+        ],
+        [
+          "8",
+          "1.126",
+          "0.126"
+        ],
+        [
+          "16",
+          "1.064",
+          "0.064"
+        ]
+      ]
+    },
+    "prompt": "Repeat the experiment with 64 training examples. Which test error is closest to your forecast?",
+    "criterion": "Pick the closest mean squared error at the unseen sample size.",
+    "answerChoices": [
+      "0.266",
+      "1.000",
+      "1.016",
+      "1.032"
+    ],
+    "correctAnswer": "1.016",
+    "feedback": "The held-out run measured 1.016. From 16 to 64 examples there are two doublings: the excess shrinks from about 0.064 to 0.016. Adding the floor gives 1.016. This coin model has a known floor; estimating one from a few real runs is harder.",
+    "sources": [
+      {
+        "title": "CS312 · Assignment 1, scaling-law predictions",
+        "url": "https://deep-learning-alchemy.github.io/assets/assignments/a1_basics.pdf#page=10"
+      },
+      {
+        "title": "Watch · Hyperparameters, scaling and debugging",
+        "url": "https://www.youtube.com/watch?v=tc5AVfyWkVs"
+      }
+    ]
+  }
+]

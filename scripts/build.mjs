@@ -10,7 +10,8 @@ const staging = await mkdtemp(path.join(tmpdir(), 'ethan-site-'));
 const siteUrl = 'https://www.ethanmorgan.io';
 
 // Only these public sources are deployed; never traverse the Obsidian symlink.
-const publicFiles = ['index.html', '404.html', 'favicon.svg', 'resume.pdf', 'assets/site.css', 'assets/site.js', 'assets/blog.css'];
+const publicFiles = ['index.html', '404.html', 'favicon.svg', 'resume.pdf', 'assets/site.css', 'assets/site.js', 'assets/blog.css',
+  'research-practice/index.html', 'research-practice/practice.css', 'research-practice/practice.js'];
 const publicDirectories = ['v2', 'blog', 'gpu-calculator'];
 
 async function rejectSymlinks(directory) {
@@ -60,7 +61,7 @@ try {
       else if (entry.name.endsWith('.html') && entry.name !== '404.html') {
         let relative = path.relative(staging, file).split(path.sep).map(encodeURIComponent).join('/');
         relative = relative.replace(/(^|\/)index\.html$/, '$1');
-        urls.push(`${siteUrl}/${relative}`);
+        if (relative !== 'research-practice/') urls.push(`${siteUrl}/${relative}`);
       }
     }
   }

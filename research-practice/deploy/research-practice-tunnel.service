@@ -1,0 +1,18 @@
+[Unit]
+Description=Research practice public tunnel and route publisher
+Wants=research-practice-api.service
+After=research-practice-api.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/research-practice
+UMask=0077
+ExecStart=/usr/bin/python3 -u %h/research-practice/deploy/tunnel.py
+Restart=always
+RestartSec=30
+KillMode=control-group
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

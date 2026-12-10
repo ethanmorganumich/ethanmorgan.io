@@ -1,0 +1,16 @@
+[Unit]
+Description=Research practice SQLite API
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/research-practice
+UMask=0077
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/research-practice
+ExecStart=/usr/bin/python3 -u %h/research-practice/server/app.py --host 127.0.0.1 --port 8787 --db %h/.local/share/research-practice/practice.sqlite3
+Restart=always
+RestartSec=15
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
