@@ -3,7 +3,8 @@
 const main = document.querySelector("main");
 const configuredBase = document.querySelector('meta[name="research-api"]').content;
 const useRouteManifest = configuredBase === "./api/" && ["ethanmorgan.io", "www.ethanmorgan.io"].includes(location.hostname);
-const routeManifest = "https://raw.githubusercontent.com/ethanmorganumich/research-practice-route/main/route.json";
+const routeManifest = "https://raw.githubusercontent.com/ethanmorganumich/research-practice-route/refs/heads/main/route.json";
+const currentRoute = "https://api.github.com/repos/ethanmorganumich/research-practice-route/contents/route.json?ref=main";
 let basePromise;
 let lessons = [];
 let state = null;
@@ -33,8 +34,14 @@ function dateLabel(value) {
   return Number.isNaN(d.getTime()) ? String(value || "") : d.toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
 }
 
-async function discoverBase() {
-  const response = await fetch(routeManifest + "?minute=" + Math.floor(Date.now() / 60000), {cache: "no-store", credentials: "omit"});
+async function discoverBase(recovering) {
+  const options = {cache: "no-store", credentials: "omit"};
+  let response;
+  if (!recovering) response = await fetch(routeManifest, options).catch(() => null);
+  if (!response?.ok) {
+    // Raw GitHub content can retain an old route briefly after a tunnel rotates.
+    response = await fetch(currentRoute, {...options, headers: {Accept: "application/vnd.github.raw+json"}});
+  }
   if (!response.ok) throw new Error("The practice server route is unavailable. Try again.");
   const manifest = await response.json();
   if (typeof manifest.apiBase !== "string" || !/^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com\/api\/$/.test(manifest.apiBase)) {
@@ -43,10 +50,10 @@ async function discoverBase() {
   return new URL(manifest.apiBase);
 }
 
-function getBase() {
+function getBase(recovering = false) {
   if (!useRouteManifest) return Promise.resolve(new URL(configuredBase, location.href));
   if (!basePromise) {
-    basePromise = discoverBase().catch(error => {
+    basePromise = discoverBase(recovering).catch(error => {
       basePromise = null;
       throw error;
     });
@@ -69,7 +76,7 @@ async function api(path, payload) {
   } catch (error) {
     if (!useRouteManifest) throw error;
     basePromise = null;
-    base = await getBase();
+    base = await getBase(true);
     response = await fetch(new URL(path, base), options);
   }
   let result;
